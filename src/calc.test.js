@@ -12,7 +12,7 @@ const reg = (data, situacao, chamada, extra = {}) => ({
 })
 const registros = [
   reg('2026-03-02', 'passou', [{ alunoId: 'A1', status: 'ausente' }, { alunoId: 'A2', status: 'presente' }]),
-  reg('2026-03-03', 'nao_passou', [{ alunoId: 'A1', status: 'sem_transporte' }, { alunoId: 'A2', status: 'sem_transporte' }], { motivos: ['carro'] }),
+  reg('2026-03-03', 'nao_passou', [{ alunoId: 'A1', status: 'sem_transporte' }, { alunoId: 'A2', status: 'sem_transporte' }], { motivos: ['carro'], saida: '' }),
   reg('2026-03-04', 'parcial', [{ alunoId: 'A1', status: 'ausente' }, { alunoId: 'A2', status: 'justificada', justificativa: 'médico' }], { motivos: ['carro', 'estrada'], saida: 'diferenciada' }),
   reg('2026-03-05', 'passou', [{ alunoId: 'A1', status: 'ausente' }, { alunoId: 'A2', status: 'presente' }]),
 ]
@@ -22,7 +22,7 @@ test('execução por linha conta situações, saídas e motivos', () => {
   assert.equal(e.total, 4)
   assert.deepEqual(e.porSituacao, { passou: 2, parcial: 1, nao_passou: 1, alternativa: 0 })
   assert.equal(e.pct(2), 50)
-  assert.deepEqual(e.saidas, { normal: 3, diferenciada: 1 })
+  assert.deepEqual(e.saidas, { normal: 2, diferenciada: 1 }) // dia "não passou" não tem saída
   assert.equal(e.motivos.carro.length, 2)
   assert.equal(e.motivos.estrada.length, 1)
 })

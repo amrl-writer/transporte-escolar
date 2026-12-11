@@ -14,7 +14,7 @@ export function execucaoPorLinha(registros, linhas) {
     const motivos = {}
     for (const r of regs) {
       porSituacao[r.situacao]++
-      saidas[r.saida]++
+      if (r.saida) saidas[r.saida]++ // "não passou" não tem saída
       for (const m of r.motivos || []) {
         ;(motivos[m] ||= []).push({ data: r.data, obs: m === 'outro' ? r.motivoOutro : '' })
       }

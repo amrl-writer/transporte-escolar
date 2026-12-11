@@ -50,14 +50,15 @@ export default function Registro({ config, editId, limparEdit }) {
   const marcar = (alunoId, status) => setChamada((c) => ({ ...c, [alunoId]: { ...c[alunoId], alunoId, status } }))
   const justificar = (alunoId, justificativa) => setChamada((c) => ({ ...c, [alunoId]: { ...c[alunoId], alunoId, justificativa } }))
 
+  const naoPassou = situacao === 'nao_passou'
   const mostraMotivo = situacao && situacao !== 'passou'
-  const mostraChamada = situacao && situacao !== 'nao_passou'
+  const mostraChamada = situacao && !naoPassou
 
   const salvar = async () => {
     if (!linhaId) return alert('Escolha a linha / rota.')
     if (!responsavel.trim()) return alert('Informe quem está preenchendo.')
     if (!situacao) return alert('Marque a situação do trajeto.')
-    if (!saida) return alert('Marque o horário de saída.')
+    if (!saida && !naoPassou) return alert('Marque o horário de saída.')
     if (existente && !confirm(`Já existe um registro desta linha em ${fmtData(data)}. Salvar mesmo assim cria um segundo registro. Continuar?`)) return
     const agora = new Date().toISOString()
     const chamadaFinal = alunos.map((a) =>
@@ -67,8 +68,9 @@ export default function Registro({ config, editId, limparEdit }) {
     )
     await db.registros.put({
       id: editando?.id || uid(),
-      data, linhaId, responsavel: responsavel.trim(), situacao, saida,
-      saidaDetalhe: saida === 'diferenciada' ? saidaDetalhe.trim() : '',
+      data, linhaId, responsavel: responsavel.trim(), situacao,
+      saida: naoPassou ? '' : saida, // sem saída quando o transporte não passou
+      saidaDetalhe: !naoPassou && saida === 'diferenciada' ? saidaDetalhe.trim() : '',
       motivos: mostraMotivo ? motivos : [],
       motivoOutro: mostraMotivo && motivos.includes('outro') ? motivoOutro.trim() : '',
       chamada: chamadaFinal,
@@ -120,14 +122,18 @@ export default function Registro({ config, editId, limparEdit }) {
             <button key={k} className={situacao === k ? 'sel ' + CLASSE[k] : ''} onClick={() => setSituacao(k)}>{v}</button>
           ))}
         </div>
-        <label>Horário da saída</label>
-        <div className="opcoes">
-          {Object.entries(SAIDAS).map(([k, v]) => (
-            <button key={k} className={saida === k ? 'sel ' + (k === 'diferenciada' ? 'meio' : '') : ''} onClick={() => setSaida(k)}>{v}</button>
-          ))}
-        </div>
-        {saida === 'diferenciada' && (
-          <input value={saidaDetalhe} onChange={(e) => setSaidaDetalhe(e.target.value)} placeholder="Horário real ou minutos de atraso/adiantamento" style={{ marginTop: 8 }} />
+        {!naoPassou && (
+          <>
+            <label>Horário da saída</label>
+            <div className="opcoes">
+              {Object.entries(SAIDAS).map(([k, v]) => (
+                <button key={k} className={saida === k ? 'sel ' + (k === 'diferenciada' ? 'meio' : '') : ''} onClick={() => setSaida(k)}>{v}</button>
+              ))}
+            </div>
+            {saida === 'diferenciada' && (
+              <input value={saidaDetalhe} onChange={(e) => setSaidaDetalhe(e.target.value)} placeholder="Horário real ou minutos de atraso/adiantamento" style={{ marginTop: 8 }} />
+            )}
+          </>
         )}
       </div>
 
@@ -175,7 +181,7 @@ export default function Registro({ config, editId, limparEdit }) {
 
       {situacao === 'nao_passou' && <div className="aviso">Como o transporte <b>não passou</b>, a chamada não é feita e os alunos desta linha ficam registrados como "sem transporte" (não conta como falta do aluno).</div>}
 
-      {situacao && saida && <button className="btn-primario" onClick={salvar}>{editando ? '💾 Salvar correção' : '💾 Salvar registro'}</button>}
+      {situacao && (saida || naoPassou) && <button className="btn-primario" onClick={salvar}>{editando ? '💾 Salvar correção' : '💾 Salvar registro'}</button>}
     </>
   )
 }

@@ -38,7 +38,7 @@ export default function Relatorios({ onEditar }) {
         ...alr.alunos.map((x) => ['Aluno', x.aluno.nome, `${x.maxConsecutivas} faltas seguidas sem justificativa`]),
         ...alr.linhas.map((x) => ['Linha', x.linha.nome, `${MOTIVOS[x.motivo]}: ${x.vezes} vezes (${x.datas.map(fmtData).join(', ')})`])],
       log: [['Data', 'Registrado em', 'Enviado em', 'Linha', 'Responsável', 'Situação', 'Saída', 'Detalhe saída', 'Motivos', 'Outro motivo', 'Ausentes'],
-        ...log.map((r) => [fmtData(r.data), fmtHora(r.criadoEm), fmtHora(r.enviadoEm), nomeLinha(r.linhaId), r.responsavel, SITUACOES[r.situacao], SAIDAS[r.saida], r.saidaDetalhe,
+        ...log.map((r) => [fmtData(r.data), fmtHora(r.criadoEm), fmtHora(r.enviadoEm), nomeLinha(r.linhaId), r.responsavel, SITUACOES[r.situacao], SAIDAS[r.saida] || '', r.saidaDetalhe,
           (r.motivos || []).map((m) => MOTIVOS[m]).join(' | '), r.motivoOutro, ausentes(r).map((c) => `${nomeAluno(c.alunoId)} (${STATUS_ALUNO[c.status]}${c.justificativa ? ': ' + c.justificativa : ''})`).join(' | ')])],
     }
     compartilharArquivo(`relatorio-${aba}-${f.dataIni}-a-${f.dataFim}.csv`, csv(tabelas[aba]), 'text/csv')
@@ -131,7 +131,7 @@ export default function Relatorios({ onEditar }) {
             <div className="lista-item" key={r.id} style={{ alignItems: 'flex-start' }}>
               <div style={{ flex: 1 }}>
                 <b>{fmtData(r.data)}</b> · {nomeLinha(r.linhaId)} <span className={'tag ' + r.situacao}>{SITUACOES[r.situacao]}</span>
-                <div className="muted">{SAIDAS[r.saida]}{r.saidaDetalhe ? ` (${r.saidaDetalhe})` : ''} · por {r.responsavel}</div>
+                <div className="muted">{SAIDAS[r.saida] || 'Sem saída'}{r.saidaDetalhe ? ` (${r.saidaDetalhe})` : ''} · por {r.responsavel}</div>
                 {r.motivos?.length > 0 && <div className="muted">Motivos: {r.motivos.map((m) => MOTIVOS[m]).join(', ')}{r.motivoOutro ? ` (${r.motivoOutro})` : ''}</div>}
                 <div className="muted">Registrado {fmtHora(r.criadoEm)}{r.enviadoEm ? ` · enviado ${fmtHora(r.enviadoEm)}` : ' · não enviado'}{r.historico?.length > 1 ? ` · ${r.historico.length - 1} correção(ões)` : ''}</div>
                 <details><summary className="muted">Alunos ({(r.chamada || []).length}) · {ausentes(r).length} ausente(s)</summary>
