@@ -22,3 +22,22 @@ Testa com uma linha por uns dias e me fala o que tá ruim ou faltando. Vale tamb
 Observações sobre o teste:
 - Os dados ficam só no aparelho. Se desinstalar o app ou limpar o Chrome, apaga tudo. Gera um backup antes.
 - Cada aparelho tem seus próprios dados. O tablet da escola e o celular da monitora não se enxergam sem o backup.
+
+---
+
+# Resposta ao bug do "Não passou" (11/12/2026)
+
+Rodrigo, corrigido! Já tá no ar no mesmo link.
+
+Agora, quando marcar *Não passou*, o campo "Horário da saída" nem aparece. É só marcar *Não passou*, o motivo da ocorrência, e salvar.
+
+*Pra pegar a atualização no celular/tablet:* o app atualiza sozinho na próxima vez que abrir com internet. Se abrir e ainda aparecer o horário da saída, fecha o app por completo (tira da lista de apps abertos) e abre de novo.
+
+*Sobre o registro do dia 10/12 da linha Donizete - Zetti:* como você teve que marcar uma saída qualquer pra conseguir salvar, dá pra limpar isso:
+1. Vai em *Relatórios* → aba *Histórico*
+2. Acha o dia 10/12 e toca em *Corrigir*
+3. Confere que tá marcado *Não passou* e toca em *Salvar correção*
+
+A saída errada some sozinha e nos relatórios esse dia aparece como "Sem saída".
+
+Qualquer outra coisa que aparecer, me manda do mesmo jeito que mandou essa. Ficou bem claro.
