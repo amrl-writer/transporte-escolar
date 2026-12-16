@@ -1,15 +1,32 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, hoje, fmtData, fmtHora, SITUACOES, SAIDAS, MOTIVOS, STATUS_ALUNO, compartilharArquivo } from './db.js'
+import { db, hoje, fmtData, fmtHora, getConfig, SITUACOES, SAIDAS, MOTIVOS, STATUS_ALUNO, CORES, DIAS_LETIVOS_PADRAO, compartilharArquivo } from './db.js'
 import { dentro, execucaoPorLinha, frequenciaAlunos, alertas, csv } from './calc.js'
 
-const inicioMes = () => hoje().slice(0, 8) + '01'
-const ABAS = [['execucao', 'Execução por linha'], ['frequencia', 'Frequência'], ['alertas', 'Alertas'], ['log', 'Histórico']]
+const inicioAno = () => hoje().slice(0, 4) + '-01-01'
+const ABAS = [['graficos', 'Gráficos'], ['execucao', 'Execução por linha'], ['frequencia', 'Frequência'], ['alertas', 'Alertas'], ['log', 'Histórico']]
 const ausentes = (r) => (r.chamada || []).filter((c) => c.status === 'ausente' || c.status === 'justificada')
 
+// Barras horizontais: cada barra com nome e valor escritos (identidade não depende só da cor)
+function Barras({ itens, total }) {
+  return (
+    <div className="grafico">
+      {itens.map(({ chave, nome, valor }) => (
+        <div className="barra" key={chave} title={`${nome}: ${valor} de ${total} dias`}>
+          <span className="rotulo"><span className="bolinha" style={{ background: CORES[chave] }} />{nome}</span>
+          <div className="trilho"><div className="fill" style={{ width: Math.min(100, (valor / total) * 100) + '%', background: CORES[chave] }} /></div>
+          <span className="valor">{valor} <span className="muted">· {Math.round((valor / total) * 100)}%</span></span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export default function Relatorios({ onEditar }) {
-  const [aba, setAba] = useState('execucao')
-  const [f, setF] = useState({ dataIni: inicioMes(), dataFim: hoje(), linhaId: '', turma: '', alunoId: '', motivo: '' })
+  const [aba, setAba] = useState('graficos')
+  const [f, setF] = useState({ dataIni: inicioAno(), dataFim: hoje(), linhaId: '', turma: '', alunoId: '', motivo: '' })
+  const config = useLiveQuery(getConfig, [], {})
+  const diasLetivos = config.diasLetivos || DIAS_LETIVOS_PADRAO
   const linhas = useLiveQuery(() => db.linhas.orderBy('nome').toArray(), [], [])
   const alunos = useLiveQuery(() => db.alunos.orderBy('nome').toArray(), [], [])
   const registros = useLiveQuery(() => db.registros.toArray(), [], [])
@@ -29,6 +46,10 @@ export default function Relatorios({ onEditar }) {
 
   const baixarCsv = () => {
     const tabelas = {
+      graficos: [['Linha', 'Dias registrados', 'Dias letivos', ...Object.values(SITUACOES)],
+        ...exec.map((e) => [e.linha.nome, e.dias, diasLetivos, ...Object.keys(SITUACOES).map((k) => e.porSituacao[k])]),
+        [], ['Aluno', 'Turma', 'Usou o transporte', 'Conta própria', 'Falta sem justificativa', 'Falta justificada', 'Transporte não passou'],
+        ...freq.map((x) => [x.aluno.nome, x.aluno.turma, x.presente, x.proprio, x.ausente, x.justificada, x.sem_transporte])],
       execucao: [['Linha', 'Registros', ...Object.values(SITUACOES), 'Saída normal', 'Saída diferenciada', 'Motivos'],
         ...exec.map((e) => [e.linha.nome, e.total, ...Object.keys(SITUACOES).map((k) => e.porSituacao[k]), e.saidas.normal, e.saidas.diferenciada,
           Object.entries(e.motivos).map(([m, l]) => `${MOTIVOS[m]}: ${l.length}`).join(' | ')])],
@@ -68,6 +89,43 @@ export default function Relatorios({ onEditar }) {
         <span className="muted" style={{ alignSelf: 'center' }}>{regs.length} registro(s) no período {fmtData(f.dataIni)} a {fmtData(f.dataFim)}</span>
       </div>
 
+      {aba === 'graficos' && (
+        <>
+          <div className="card">
+            <h2>Transporte por linha</h2>
+            <p className="muted">Percentuais sobre os {diasLetivos} dias letivos do ano (ajustável em Ajustes). A barra escura mostra o quanto do calendário já foi registrado.</p>
+            {exec.map((e) => (
+              <div key={e.linha.id} style={{ marginBottom: 22 }}>
+                <h3>{e.linha.nome}</h3>
+                <div className="progresso">
+                  <div className="muted">📅 {e.dias} de {diasLetivos} dias letivos registrados · <b>{Math.round((e.dias / diasLetivos) * 100)}%</b> do calendário</div>
+                  <div className="progresso-trilho"><div className="progresso-barra" style={{ width: Math.min(100, (e.dias / diasLetivos) * 100) + '%' }} /></div>
+                </div>
+                <Barras total={diasLetivos} itens={Object.entries(SITUACOES).map(([k, v]) => ({ chave: k, nome: v, valor: e.porSituacao[k] }))} />
+              </div>
+            ))}
+            {!exec.length && <p className="muted">Nenhuma linha.</p>}
+          </div>
+          <div className="card">
+            <h2>Transporte por aluno</h2>
+            {!f.alunoId && <p className="muted">Escolha um aluno no filtro <b>Aluno</b> acima para ver o gráfico dele.</p>}
+            {freq.filter((x) => x.aluno.id === f.alunoId).map((x) => (
+              <div key={x.aluno.id}>
+                <h3>{x.aluno.nome} <span className="muted">· {x.aluno.turma} · {nomeLinha(x.aluno.linhaId)}</span></h3>
+                <p className="muted">{x.historico.length} dia(s) com registro de {diasLetivos} dias letivos.</p>
+                <Barras total={diasLetivos} itens={[
+                  { chave: 'presente', nome: 'Usou o transporte', valor: x.presente },
+                  { chave: 'proprio', nome: 'Foi por conta própria', valor: x.proprio },
+                  { chave: 'ausente', nome: 'Faltou sem justificativa', valor: x.ausente },
+                  { chave: 'justificada', nome: 'Faltou com justificativa', valor: x.justificada },
+                  { chave: 'sem_transporte', nome: 'Transporte não passou', valor: x.sem_transporte },
+                ]} />
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
       {aba === 'execucao' && (
         <div className="card">
           <h2>Execução por linha</h2>
@@ -95,9 +153,9 @@ export default function Relatorios({ onEditar }) {
       {aba === 'frequencia' && (
         <div className="card">
           <h2>Frequência dos alunos</h2>
-          <p className="muted">P = presente · F = falta sem justificativa · J = falta justificada · ST = transporte não passou (não é falta do aluno) · TP = dias em que o transporte passou parcialmente</p>
+          <p className="muted">P = usou o transporte · CP = foi por conta própria · F = falta sem justificativa · J = falta justificada · ST = transporte não passou (não é falta do aluno) · TP = dias em que o transporte passou parcialmente</p>
           <div className="tabela-scroll"><table>
-            <thead><tr><th>Aluno</th><th>Turma</th><th className="num">P</th><th className="num">F</th><th className="num">J</th><th className="num">ST</th><th className="num">TP</th></tr></thead>
+            <thead><tr><th>Aluno</th><th>Turma</th><th className="num">P</th><th className="num">CP</th><th className="num">F</th><th className="num">J</th><th className="num">ST</th><th className="num">TP</th></tr></thead>
             <tbody>{freq.map((x) => (
               <tr key={x.aluno.id}><td>
                 <details><summary>{x.aluno.nome}</summary>
@@ -105,7 +163,7 @@ export default function Relatorios({ onEditar }) {
                     <tr key={h.data}><td>{fmtData(h.data)}</td><td><span className={'tag ' + h.status}>{STATUS_ALUNO[h.status]}</span>{h.justificativa && <div className="muted">{h.justificativa}</div>}</td><td className="muted">{SITUACOES[h.situacao]}</td></tr>
                   ))}</tbody></table>
                 </details>
-              </td><td>{x.aluno.turma}</td><td className="num">{x.presente}</td><td className="num">{x.ausente}</td><td className="num">{x.justificada}</td><td className="num">{x.sem_transporte}</td><td className="num">{x.diasParcial}</td></tr>
+              </td><td>{x.aluno.turma}</td><td className="num">{x.presente}</td><td className="num">{x.proprio}</td><td className="num">{x.ausente}</td><td className="num">{x.justificada}</td><td className="num">{x.sem_transporte}</td><td className="num">{x.diasParcial}</td></tr>
             ))}</tbody>
           </table></div>
         </div>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, uid, hoje, fmtData, SITUACOES, SAIDAS, MOTIVOS } from './db.js'
+import { db, uid, hoje, fmtData, SITUACOES, SAIDAS, MOTIVOS, DIAS_LETIVOS_PADRAO } from './db.js'
 
 const CLASSE = { passou: '', parcial: 'meio', nao_passou: 'ruim', alternativa: 'meio' }
 
@@ -22,6 +22,11 @@ export default function Registro({ config, editId, limparEdit }) {
   const alunos = useLiveQuery(
     () => (linhaId ? db.alunos.where('linhaId').equals(linhaId).filter((a) => a.ativo !== false).sortBy('nome') : []),
     [linhaId], [],
+  )
+  const diasLetivos = config.diasLetivos || DIAS_LETIVOS_PADRAO
+  const diasRegistrados = useLiveQuery(
+    () => (linhaId ? db.registros.where('linhaId').equals(linhaId).toArray().then((rs) => new Set(rs.map((r) => r.data)).size) : 0),
+    [linhaId, salvo], 0,
   )
 
   const carregar = (r) => {
@@ -112,6 +117,12 @@ export default function Registro({ config, editId, limparEdit }) {
         {(config.modo === 'tablet' || !config.responsavel) && (
           <><label>Quem está preenchendo</label><input value={responsavel} onChange={(e) => setResponsavel(e.target.value)} placeholder="Nome da monitora / motorista" /></>
         )}
+        {linhaId && (
+          <div className="progresso" title="Dias letivos já registrados nesta linha">
+            <div className="muted">📅 {diasRegistrados} de {diasLetivos} dias letivos registrados · <b>{Math.round((diasRegistrados / diasLetivos) * 100)}%</b> do calendário</div>
+            <div className="progresso-trilho"><div className="progresso-barra" style={{ width: Math.min(100, (diasRegistrados / diasLetivos) * 100) + '%' }} /></div>
+          </div>
+        )}
       </div>
 
       <div className="card">
@@ -155,7 +166,7 @@ export default function Registro({ config, editId, limparEdit }) {
           <h2>{mostraMotivo ? '3' : '2'}. Chamada dos alunos</h2>
           {!alunos.length && <p className="muted">Nenhum aluno ativo nesta linha.</p>}
           {alunos.length > 0 && (
-            <p className="muted">Todos começam como <b>presentes</b>. Altere só quem faltou.{' '}
+            <p className="muted">Todos começam como <b>presentes</b>. Altere só quem faltou ou foi por conta própria.{' '}
               <button className="btn-link" onClick={() => setChamada({})}>Marcar todos presentes</button>
             </p>
           )}
@@ -169,6 +180,7 @@ export default function Registro({ config, editId, limparEdit }) {
                   <button className={st === 'presente' ? 'sel' : ''} onClick={() => marcar(a.id, 'presente')}>Presente</button>
                   <button className={st === 'ausente' ? 'sel ruim' : ''} onClick={() => marcar(a.id, 'ausente')}>Ausente</button>
                   <button className={st === 'justificada' ? 'sel meio' : ''} onClick={() => marcar(a.id, 'justificada')}>Justificada</button>
+                  <button className={st === 'proprio' ? 'sel azul' : ''} onClick={() => marcar(a.id, 'proprio')} title="Não estava no ponto, mas foi à escola por conta própria">Conta própria</button>
                 </div>
                 {st === 'justificada' && (
                   <input value={chamada[a.id]?.justificativa || ''} onChange={(e) => justificar(a.id, e.target.value)} placeholder="Motivo da justificativa (opcional)" style={{ marginTop: 8 }} />

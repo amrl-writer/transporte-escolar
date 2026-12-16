@@ -20,7 +20,8 @@ export function execucaoPorLinha(registros, linhas) {
       }
     }
     const pct = (n) => (total ? Math.round((n / total) * 100) : 0)
-    return { linha, total, porSituacao, pct, saidas, motivos, registros: regs }
+    const dias = new Set(regs.map((r) => r.data)).size // dias letivos já registrados
+    return { linha, total, dias, porSituacao, pct, saidas, motivos, registros: regs }
   })
 }
 
@@ -34,7 +35,7 @@ export function frequenciaAlunos(registros, alunos, f = {}) {
         const c = (r.chamada || []).find((x) => x.alunoId === aluno.id)
         if (c) historico.push({ data: r.data, status: c.status, justificativa: c.justificativa || '', situacao: r.situacao })
       }
-      const cont = { presente: 0, ausente: 0, justificada: 0, sem_transporte: 0, diasParcial: 0 }
+      const cont = { presente: 0, ausente: 0, justificada: 0, proprio: 0, sem_transporte: 0, diasParcial: 0 }
       for (const h of historico) {
         cont[h.status]++
         if (h.situacao === 'parcial') cont.diasParcial++

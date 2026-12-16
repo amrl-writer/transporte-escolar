@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, setConfig, exportarBackup, importarBackup, fmtHora } from './db.js'
+import { db, setConfig, exportarBackup, importarBackup, fmtHora, DIAS_LETIVOS_PADRAO } from './db.js'
 
 export default function Ajustes({ config }) {
   const linhas = useLiveQuery(() => db.linhas.orderBy('nome').toArray(), [], [])
@@ -55,6 +55,14 @@ export default function Ajustes({ config }) {
           <option value="">Nenhuma</option>
           {linhas.map((l) => <option key={l.id} value={l.id}>{l.nome}</option>)}
         </select>
+      </div>
+
+      <div className="card">
+        <h2>Ano letivo</h2>
+        <label>Dias letivos no ano</label>
+        <input type="number" min="1" max="366" defaultValue={config.diasLetivos || DIAS_LETIVOS_PADRAO}
+          onBlur={(e) => setConfig('diasLetivos', Math.max(1, Number(e.target.value) || DIAS_LETIVOS_PADRAO))} />
+        <p className="muted">Base para o percentual do calendário cumprido e para os gráficos. Padrão: {DIAS_LETIVOS_PADRAO}.</p>
       </div>
 
       <div className="card">

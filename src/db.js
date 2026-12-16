@@ -34,7 +34,14 @@ export const STATUS_ALUNO = {
   presente: 'Presente',
   ausente: 'Ausente sem justificativa',
   justificada: 'Ausente com justificativa',
+  proprio: 'Foi por conta própria',
   sem_transporte: 'Transporte não passou',
+}
+export const DIAS_LETIVOS_PADRAO = 200
+// cores dos gráficos (validadas pra daltonismo); cinza = sem transporte
+export const CORES = {
+  passou: '#1b7f3b', parcial: '#d98c00', nao_passou: '#c62828', alternativa: '#2a6fbd',
+  presente: '#1b7f3b', ausente: '#c62828', justificada: '#d98c00', proprio: '#2a6fbd', sem_transporte: '#8a949e',
 }
 
 export async function getConfig() {

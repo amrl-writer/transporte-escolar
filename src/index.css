@@ -70,7 +70,20 @@ input, select, textarea {
 .aluno { padding: 12px 0; border-top: 1px solid var(--borda); }
 .aluno .nome { font-weight: 600; }
 .aluno .ponto { font-size: 0.85rem; color: #666; }
-.aluno .opcoes { grid-template-columns: 1fr 1fr 1fr; margin-top: 8px; }
+.aluno .opcoes { grid-template-columns: 1fr 1fr; margin-top: 8px; }
+.opcoes button.sel.azul { border-color: #2a6fbd; background: #e8f1fb; color: #1b4f7f; }
+
+.progresso { margin-top: 12px; }
+.progresso-trilho { height: 8px; background: var(--borda); border-radius: 4px; margin-top: 4px; overflow: hidden; }
+.progresso-barra { height: 100%; background: var(--verde); border-radius: 4px; }
+
+.grafico { margin: 8px 0 16px; }
+.grafico .barra { display: grid; grid-template-columns: minmax(110px, 36%) 1fr auto; align-items: center; gap: 8px; padding: 4px 0; font-size: 0.85rem; }
+.grafico .barra .trilho { position: relative; height: 14px; background: var(--cinza); border-radius: 4px; }
+.grafico .barra .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; min-width: 2px; }
+.grafico .barra .valor { font-weight: 600; white-space: nowrap; }
+.grafico .barra .rotulo { display: flex; align-items: center; gap: 6px; }
+.grafico .barra .bolinha { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 .aluno .opcoes button { padding: 10px 4px; font-size: 0.85rem; }
 
 .lista-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--borda); }
@@ -91,6 +104,7 @@ details summary { cursor: pointer; font-weight: 600; }
 .tag.passou { background: var(--verde-claro); color: var(--verde); }
 .tag.parcial, .tag.alternativa, .tag.justificada { background: #fff8e1; color: #8a5a00; }
 .tag.nao_passou, .tag.ausente { background: #fdecea; color: var(--vermelho); }
+.tag.proprio { background: #e8f1fb; color: #1b4f7f; }
 .muted { color: #666; font-size: 0.85rem; }
 .acoes-rel { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
 
