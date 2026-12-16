@@ -66,3 +66,49 @@ Já existe: aba *Histórico* em Relatórios, com o botão *Imprimir / PDF*. Os f
 Pra pegar a atualização: abre o app com internet; se não aparecer, fecha por completo e abre de novo.
 
 Detalhe: os percentuais dos gráficos são sobre os 200 dias do ano, como você pediu. No começo do ano as barras ficam curtinhas e vão crescendo. Se preferir que seja sobre os dias já registrados, é só falar.
+
+---
+
+# Roteiro de testes das novas funções — 16/12/2026
+
+Rodrigo, pra testar as novidades, segue um roteiro rapidinho. Leva uns 10 minutos. Pode fazer com dados de mentira, depois a gente apaga.
+
+*Antes de começar:* abre o app com internet, fecha por completo (tira da lista de apps abertos) e abre de novo. Confere que em *Relatórios* a primeira aba é *Gráficos*. Se não for, ainda tá na versão antiga, me avisa.
+
+*Teste 1 – Calendário de dias letivos*
+1. Vai em *Registro* e escolhe uma linha
+2. Logo abaixo deve aparecer "X de 200 dias letivos registrados · Y% do calendário" com uma barrinha
+3. Salva um registro de um dia novo e volta na tela: o X tem que subir 1
+4. Salva um segundo registro do *mesmo dia* (ele vai avisar que já existe, confirma): o X *não* pode subir, porque é o mesmo dia
+
+*Teste 2 – Conta própria*
+1. Faz um registro com *Passou*, horário normal
+2. Na chamada, marca um aluno como *Conta própria* (botão azul) e outro como *Ausente*
+3. Salva
+4. Vai em *Relatórios → Frequência*: o da conta própria tem que aparecer na coluna *CP*, não na *F*
+5. Abre a aba *Alertas*: o aluno de conta própria não pode aparecer como falta
+
+*Teste 3 – Gráficos por linha*
+1. *Relatórios → Gráficos*
+2. Pra cada linha aparece a barrinha do calendário e 4 barras: Passou, Passou parcialmente, Não passou, Rota alternativa, cada uma com número e percentual
+3. Confere se os números batem com o que você registrou. Uma situação que nunca aconteceu tem que mostrar "0 · 0%" com a barra vazia
+
+*Teste 4 – Gráfico por aluno*
+1. Na mesma aba, no filtro *Aluno*, escolhe um aluno
+2. Tem que aparecer o gráfico dele: usou o transporte, foi por conta própria, faltou sem justificativa, faltou com justificativa, transporte não passou
+3. Troca o filtro *Linha* pra outra linha: o aluno sai do filtro e volta a mensagem "Escolha um aluno"
+
+*Teste 5 – Dias letivos no ano*
+1. *Ajustes → Dias letivos no ano*: troca de 200 pra 190 e toca fora do campo
+2. Volta em *Registro*: tem que mostrar "X de 190"
+3. Volta e põe 200 de novo
+
+*Teste 6 – Planilha e impressão*
+1. Na aba *Gráficos*, toca em *Planilha (CSV)*: tem que sair um arquivo com uma tabela por linha e outra por aluno
+2. Na aba *Histórico*, toca em *Imprimir / PDF*: confere se sai o dia a dia com a chamada de cada dia
+
+*Teste 7 – Backup*
+1. *Ajustes → Enviar / exportar backup* e manda o arquivo pra você mesmo
+2. Se tiver outro aparelho, importa lá e confere se os gráficos ficam iguais, inclusive o número de dias letivos
+
+*O que me mandar de volta:* pra cada teste, só "ok" ou o que deu diferente. Se der algo estranho, print da tela ajuda muito. E se tiver alguma coisa que você faria diferente no dia a dia da escola (nome de botão, ordem das coisas, o que a monitora vai estranhar), fala também, que é a hora de mudar.
