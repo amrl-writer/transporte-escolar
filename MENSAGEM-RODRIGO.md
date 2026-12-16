@@ -41,3 +41,28 @@ Agora, quando marcar *Não passou*, o campo "Horário da saída" nem aparece. É
 A saída errada some sozinha e nos relatórios esse dia aparece como "Sem saída".
 
 Qualquer outra coisa que aparecer, me manda do mesmo jeito que mandou essa. Ficou bem claro.
+
+---
+
+# Resposta aos áudios de 13/12 (novas funções) — 16/12/2026
+
+Rodrigo, ouvi os áudios e já tá tudo no ar no mesmo link. O que entrou:
+
+*1. Calendário de 200 dias letivos*
+Na tela de Registro, logo abaixo da linha, aparece "X de 200 dias letivos registrados · Y% do calendário" com uma barrinha de progresso. Vai subindo conforme a monitora registra. Se o ano tiver outro número de dias, muda em *Ajustes → Dias letivos no ano*.
+
+*2. Gráficos*
+Em *Relatórios* agora a primeira aba é *Gráficos*. Mostra, por linha, quantos dos 200 dias o transporte passou, passou parcialmente, não passou ou fez rota alternativa, em barras com número e percentual.
+
+*3. "Foi por conta própria"*
+Na chamada, cada aluno agora tem 4 opções: Presente, Ausente, Justificada e *Conta própria* (pra quando o transporte passou, o aluno não tava no ponto, mas o pai levou na escola). Isso não conta como falta.
+
+*4. Gráfico por aluno*
+Na aba Gráficos, escolhe o aluno no filtro *Aluno* e aparece o gráfico dele: quantos dias usou o transporte, foi por conta própria, faltou sem ou com justificativa, e quantos dias o transporte não passou.
+
+*5. Relatório detalhado dia a dia*
+Já existe: aba *Histórico* em Relatórios, com o botão *Imprimir / PDF*. Os filtros de período, linha, turma e aluno valem pra impressão também.
+
+Pra pegar a atualização: abre o app com internet; se não aparecer, fecha por completo e abre de novo.
+
+Detalhe: os percentuais dos gráficos são sobre os 200 dias do ano, como você pediu. No começo do ano as barras ficam curtinhas e vão crescendo. Se preferir que seja sobre os dias já registrados, é só falar.
