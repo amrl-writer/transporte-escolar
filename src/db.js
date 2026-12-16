@@ -68,7 +68,8 @@ export async function compartilharArquivo(nome, conteudo, tipo) {
 export async function exportarBackup(responsavel) {
   const [linhas, alunos, registros] = await Promise.all([db.linhas.toArray(), db.alunos.toArray(), db.registros.toArray()])
   const agora = new Date().toISOString()
-  const backup = { versao: 1, exportadoEm: agora, responsavel, linhas, alunos, registros }
+  const { diasLetivos } = await getConfig()
+  const backup = { versao: 1, exportadoEm: agora, responsavel, diasLetivos, linhas, alunos, registros }
   const nome = `backup-transporte-${hoje()}.json`
   const ok = await compartilharArquivo(nome, JSON.stringify(backup), 'application/json')
   if (ok) await db.registros.bulkPut(registros.map((r) => ({ ...r, enviadoEm: r.enviadoEm || agora })))
@@ -80,7 +81,8 @@ export async function importarBackup(texto) {
   const b = JSON.parse(texto)
   if (b.versao !== 1 || !Array.isArray(b.registros)) throw new Error('Arquivo de backup inválido')
   let novos = 0
-  await db.transaction('rw', db.linhas, db.alunos, db.registros, async () => {
+  await db.transaction('rw', db.linhas, db.alunos, db.registros, db.config, async () => {
+    if (b.diasLetivos) await db.config.put({ chave: 'diasLetivos', valor: b.diasLetivos }) // só essa config viaja; nome/modo são do aparelho
     for (const [tabela, itens] of [[db.linhas, b.linhas], [db.alunos, b.alunos], [db.registros, b.registros]]) {
       for (const item of itens || []) {
         const atual = await tabela.get(item.id)

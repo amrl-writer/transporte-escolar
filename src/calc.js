@@ -37,7 +37,7 @@ export function frequenciaAlunos(registros, alunos, f = {}) {
       }
       const cont = { presente: 0, ausente: 0, justificada: 0, proprio: 0, sem_transporte: 0, diasParcial: 0 }
       for (const h of historico) {
-        cont[h.status]++
+        cont[h.status] = (cont[h.status] || 0) + 1 // status desconhecido não vira NaN
         if (h.situacao === 'parcial') cont.diasParcial++
       }
       return { aluno, ...cont, historico, maxConsecutivas: maxConsecutivas(historico) }

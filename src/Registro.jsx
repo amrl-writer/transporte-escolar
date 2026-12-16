@@ -25,8 +25,9 @@ export default function Registro({ config, editId, limparEdit }) {
   )
   const diasLetivos = config.diasLetivos || DIAS_LETIVOS_PADRAO
   const diasRegistrados = useLiveQuery(
-    () => (linhaId ? db.registros.where('linhaId').equals(linhaId).toArray().then((rs) => new Set(rs.map((r) => r.data)).size) : 0),
-    [linhaId, salvo], 0,
+    // só o ano da data escolhida: senão o calendário soma anos anteriores
+    () => (linhaId ? db.registros.where('linhaId').equals(linhaId).filter((r) => r.data.slice(0, 4) === data.slice(0, 4)).toArray().then((rs) => new Set(rs.map((r) => r.data)).size) : 0),
+    [linhaId, data, salvo], 0,
   )
 
   const carregar = (r) => {

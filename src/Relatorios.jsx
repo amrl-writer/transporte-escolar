@@ -42,6 +42,7 @@ export default function Relatorios({ onEditar }) {
   const exec = execucaoPorLinha(regs, linhasF)
   const freq = frequenciaAlunos(regs, alunosF, f)
   const alr = alertas(regs, alunosF, linhasF, f)
+  const alunoSel = f.alunoId ? freq.find((x) => x.aluno.id === f.alunoId) : null
   const log = [...regs].sort((a, b) => b.data.localeCompare(a.data) || b.criadoEm.localeCompare(a.criadoEm))
 
   const baixarCsv = () => {
@@ -73,7 +74,7 @@ export default function Relatorios({ onEditar }) {
           <div><label>Até</label><input type="date" value={f.dataFim} onChange={set('dataFim')} /></div>
         </div>
         <div className="linha-campos">
-          <div><label>Linha</label><select value={f.linhaId} onChange={set('linhaId')}><option value="">Todas</option>{linhas.map((l) => <option key={l.id} value={l.id}>{l.nome}</option>)}</select></div>
+          <div><label>Linha</label><select value={f.linhaId} onChange={(e) => setF({ ...f, linhaId: e.target.value, alunoId: '' })}><option value="">Todas</option>{linhas.map((l) => <option key={l.id} value={l.id}>{l.nome}</option>)}</select></div>
           <div><label>Turma</label><select value={f.turma} onChange={set('turma')}><option value="">Todas</option>{turmas.map((t) => <option key={t}>{t}</option>)}</select></div>
         </div>
         <div className="linha-campos">
@@ -93,7 +94,7 @@ export default function Relatorios({ onEditar }) {
         <>
           <div className="card">
             <h2>Transporte por linha</h2>
-            <p className="muted">Percentuais sobre os {diasLetivos} dias letivos do ano (ajustável em Ajustes). A barra escura mostra o quanto do calendário já foi registrado.</p>
+            <p className="muted">Percentuais sobre os {diasLetivos} dias letivos do ano (ajustável em Ajustes), contando só os registros do período e filtros acima. A barra escura mostra o quanto do calendário já foi registrado.</p>
             {exec.map((e) => (
               <div key={e.linha.id} style={{ marginBottom: 22 }}>
                 <h3>{e.linha.nome}</h3>
@@ -108,8 +109,8 @@ export default function Relatorios({ onEditar }) {
           </div>
           <div className="card">
             <h2>Transporte por aluno</h2>
-            {!f.alunoId && <p className="muted">Escolha um aluno no filtro <b>Aluno</b> acima para ver o gráfico dele.</p>}
-            {freq.filter((x) => x.aluno.id === f.alunoId).map((x) => (
+            {!alunoSel && <p className="muted">Escolha um aluno no filtro <b>Aluno</b> acima para ver o gráfico dele.</p>}
+            {alunoSel && [alunoSel].map((x) => (
               <div key={x.aluno.id}>
                 <h3>{x.aluno.nome} <span className="muted">· {x.aluno.turma} · {nomeLinha(x.aluno.linhaId)}</span></h3>
                 <p className="muted">{x.historico.length} dia(s) com registro de {diasLetivos} dias letivos.</p>

@@ -61,7 +61,7 @@ export default function Ajustes({ config }) {
         <h2>Ano letivo</h2>
         <label>Dias letivos no ano</label>
         <input type="number" min="1" max="366" defaultValue={config.diasLetivos || DIAS_LETIVOS_PADRAO}
-          onBlur={(e) => setConfig('diasLetivos', Math.max(1, Number(e.target.value) || DIAS_LETIVOS_PADRAO))} />
+          onBlur={(e) => { const v = Math.min(366, Math.max(1, Number(e.target.value) || DIAS_LETIVOS_PADRAO)); e.target.value = v; setConfig('diasLetivos', v) }} />
         <p className="muted">Base para o percentual do calendário cumprido e para os gráficos. Padrão: {DIAS_LETIVOS_PADRAO}.</p>
       </div>
 

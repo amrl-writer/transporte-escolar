@@ -28,6 +28,16 @@ test('execução por linha conta situações, saídas e motivos', () => {
   assert.equal(e.motivos.estrada.length, 1)
 })
 
+test('dias letivos contam datas distintas, não registros', () => {
+  const duplicado = { ...reg('2026-03-05', 'passou', [{ alunoId: 'A1', status: 'desconhecido' }]), id: 'dup' }
+  const [e] = execucaoPorLinha([...registros, duplicado], linhas)
+  assert.equal(e.total, 5)
+  assert.equal(e.dias, 4)
+  const [ana] = frequenciaAlunos([...registros, duplicado], alunos)
+  assert.equal(ana.desconhecido, 1) // status fora da lista não vira NaN
+  assert.equal(ana.ausente, 3)
+})
+
 test('frequência separa falta do aluno de falha do transporte', () => {
   const [ana, bia] = frequenciaAlunos(registros, alunos)
   assert.equal(ana.ausente, 3)
